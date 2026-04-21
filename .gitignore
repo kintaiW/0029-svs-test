@@ -1,0 +1,10 @@
+# 编译产物
+svs-test
+
+# 环境配置（含敏感信息）
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp

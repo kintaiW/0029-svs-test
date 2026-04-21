@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>快速开始 — SVS Test</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="nav-brand" href="index.html">SVS Test</a>
+    <ul class="nav-links">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="guide.html" class="active">快速开始</a></li>
+      <li><a href="api.html">命令参考</a></li>
+      <li><a href="config.html">配置说明</a></li>
+      <li><a href="https://github.com/ccasa-project/svs-test/releases" target="_blank">下载 ↗</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="doc-layout">
+  <aside class="sidebar">
+    <ul>
+      <li><a href="#download">下载预编译程序</a></li>
+      <li><a href="#config">配置</a></li>
+      <li><a href="#cli">CLI 工具</a></li>
+      <li><a href="#gotest">Go 测试</a></li>
+      <li><a href="#build">源码编译</a></li>
+      <li><a href="#svs-mock">配合 svs-mock 使用</a></li>
+    </ul>
+  </aside>
+
+  <main class="doc-main">
+    <h1>快速开始</h1>
+
+    <h2 id="download">下载预编译程序</h2>
+    <p>前往 <a href="https://github.com/ccasa-project/svs-test/releases" target="_blank">GitHub Releases</a> 下载 CLI 工具：</p>
+    <pre><code>svs-test-v0.1.0-linux-x86_64.tar.gz
+  ├── svs-test           # CLI 可执行文件
+  ├── .env.example       # 配置模板
+  └── README.md</code></pre>
+
+    <h2 id="config">配置</h2>
+    <pre><code><span class="cm"># 1. 复制配置模板</span>
+cp .env.example .env
+
+<span class="cm"># 2. 编辑配置，填入服务器地址和测试参数</span>
+vi .env</code></pre>
+    <p>最少只需配置 <code>SVS_BASE_URL</code> 即可运行摘要测试。完整配置参考 <a href="config.html">配置说明</a>。</p>
+
+    <h2 id="cli">CLI 工具</h2>
+    <pre><code><span class="cm"># 全量测试（链式执行所有接口）</span>
+./svs-test
+
+<span class="cm"># 分组测试</span>
+./svs-test --run cert       <span class="cm"># 证书接口</span>
+./svs-test --run digest     <span class="cm"># 摘要接口</span>
+./svs-test --run sign       <span class="cm"># 签名接口</span>
+./svs-test --run verify     <span class="cm"># 验签接口</span>
+./svs-test --run envelope   <span class="cm"># 数字信封</span>
+./svs-test --run diagnose   <span class="cm"># 诊断验签</span>
+
+<span class="cm"># 覆盖配置参数</span>
+./svs-test --base-url http://&lt;your-svs-ip&gt; --key-index 2 --key-value 87654321
+
+<span class="cm"># 调试：打印每个请求的 curl 命令</span>
+./svs-test --run sign --show-curl</code></pre>
+    <div class="callout callout-info">
+      缺少必要环境变量时，相关测试自动标记为 <code>⊘ SKIP</code>，不报错。只需配置 <code>SVS_BASE_URL</code> 即可运行 Digest 测试。
+    </div>
+
+    <h2 id="gotest">Go 测试</h2>
+    <pre><code><span class="cm"># 运行所有测试</span>
+go test ./...
+
+<span class="cm"># E2E 全链路测试</span>
+go test -run TestApiE2ECorrectness -v
+
+<span class="cm"># 单接口测试</span>
+go test -run TestApiDigest -v
+go test -run TestApiSignData -v
+
+<span class="cm"># 自定义配置文件</span>
+SVS_ENV_FILE=/path/to/custom.env go test ./...</code></pre>
+
+    <h2 id="build">源码编译</h2>
+    <pre><code><span class="cm"># 环境要求：Go 1.21+</span>
+git clone https://github.com/ccasa-project/svs-test.git
+cd svs-test
+
+<span class="cm"># 编译 CLI 工具</span>
+go build -o svs-test ./cmd/
+
+<span class="cm"># 运行</span>
+./svs-test</code></pre>
+
+    <h2 id="svs-mock">配合 svs-mock 使用</h2>
+    <p>本项目是 <a href="https://github.com/ccasa-project/0029-svs-mock" target="_blank">0029-svs-mock</a> 的配套测试工具。</p>
+    <div class="callout callout-warn">
+      <strong>协议差异</strong>：svs-mock 使用 <code>JSON</code> 格式 HTTP 接口，而本测试套件默认使用 <code>application/x-www-form-urlencoded</code> 格式（兼容纽创信安 XC-M30W 等真实设备协议）。请根据目标服务器的协议格式选择合适的测试模式。
+    </div>
+
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <p>SVS Test · Go 编写 · GM/T 0029-2014 · 配套 <a href="https://github.com/ccasa-project/0029-svs-mock">0029-svs-mock</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

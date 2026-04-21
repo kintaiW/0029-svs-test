@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SVS Test — GM/T 0029-2014 签名验签服务器测试套件</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="nav-brand" href="index.html">SVS Test</a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">首页</a></li>
+      <li><a href="guide.html">快速开始</a></li>
+      <li><a href="api.html">命令参考</a></li>
+      <li><a href="config.html">配置说明</a></li>
+      <li><a href="https://github.com/ccasa-project/svs-test/releases" target="_blank">下载 ↗</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="badge">GM/T 0029-2014</div>
+    <h1>SVS Test</h1>
+    <p class="hero-sub">签名验签服务器（SVS）接口测试套件<br>Go 编写 · CLI + Go Test 双模式 · 全链路 E2E 验证 · 本地 SM2 验签</p>
+    <div class="hero-btns">
+      <a href="https://github.com/ccasa-project/svs-test/releases" class="btn btn-primary" target="_blank">⬇ 下载 CLI 工具</a>
+      <a href="guide.html" class="btn btn-outline">快速开始</a>
+    </div>
+    <div class="hero-badges">
+      <span class="tag">SM2</span>
+      <span class="tag">SM3</span>
+      <span class="tag">X.509</span>
+      <span class="tag">CMS</span>
+      <span class="tag">数字信封</span>
+      <span class="tag">E2E</span>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">核心特性</h2>
+    <div class="cards">
+
+      <div class="card">
+        <div class="card-icon">🧪</div>
+        <h3>双模式运行</h3>
+        <p>CLI 工具输出彩色报告，适合手动验证；Go Test 标准框架，适合 CI/集成测试。一套代码，两种体验。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🔗</div>
+        <h3>全链路 E2E</h3>
+        <p>链式执行 ExportCert → ValidateCert → SignData → VerifySignedData → EnvelopeEnc → EnvelopeDec，每步输出直传下一步。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📋</div>
+        <h3>完整接口覆盖</h3>
+        <p>覆盖 GM/T 0029-2014 标准的证书管理、摘要运算、数字签名、签名验证、数字信封等全部接口。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🔍</div>
+        <h3>本地 SM2 验签</h3>
+        <p>无需连接服务器，纯本地执行 SM2 验签。支持原文模式和 E 值模式，支持 SPKI 公钥和证书两种输入。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🩺</div>
+        <h3>诊断模式</h3>
+        <p>穷举 <code>inDataLen</code> 和 <code>verifyLevel</code> 参数组合，帮助快速定位验签失败的根本原因。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">⚙️</div>
+        <h3>灵活配置</h3>
+        <p>通过 <code>.env</code> 文件或 CLI flag 配置服务器地址、密钥索引、PIN 码等参数。优先级：flag > 环境变量 > .env。</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="section section-gray">
+  <div class="container">
+    <h2 class="section-title">E2E 测试流程</h2>
+    <p class="section-sub">链式传递中间数据，不依赖预设固定测试数据</p>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <div class="flow-label">ExportCert</div>
+        <div class="flow-desc">导出证书</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <div class="flow-label">ValidateCert</div>
+        <div class="flow-desc">验证证书<br>ParseCert 解析</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <div class="flow-label">SignData</div>
+        <div class="flow-desc">P1 签名<br>SignMessage CMS</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-num">4</div>
+        <div class="flow-label">Verify</div>
+        <div class="flow-desc">VerifySignedData<br>VerifySignedMessage</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-num">5</div>
+        <div class="flow-label">Envelope</div>
+        <div class="flow-desc">envelopeEnc 加密<br>envelopeDec 解密</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">使用示例</h2>
+    <div class="code-tabs">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="showTab('cli')">CLI 工具</button>
+        <button class="tab-btn" onclick="showTab('gotest')">Go Test</button>
+      </div>
+      <div id="tab-cli" class="tab-content">
+<pre><code><span class="cm"># 全量测试</span>
+./svs-test
+
+<span class="cm"># 分组测试</span>
+./svs-test --run cert       <span class="cm"># 证书接口</span>
+./svs-test --run digest     <span class="cm"># 摘要接口</span>
+./svs-test --run sign       <span class="cm"># 签名接口</span>
+./svs-test --run verify     <span class="cm"># 验签接口</span>
+./svs-test --run envelope   <span class="cm"># 数字信封</span>
+./svs-test --run diagnose   <span class="cm"># 诊断验签</span>
+
+<span class="cm"># 本地 SM2 验签</span>
+./svs-test --run local-verify \
+  --pubkey MFkwEwYH... \
+  --msg aGVsbG8= \
+  --signature MEUCIQD...
+
+<span class="cm"># 调试：打印 curl 命令</span>
+./svs-test --run digest --show-curl</code></pre>
+      </div>
+      <div id="tab-gotest" class="tab-content" style="display:none">
+<pre><code><span class="cm"># 运行所有测试</span>
+go test ./...
+
+<span class="cm"># E2E 全链路</span>
+go test -run TestApiE2ECorrectness -v
+
+<span class="cm"># 单接口测试</span>
+go test -run TestApiExportCert -v
+go test -run TestApiDigest -v
+go test -run TestApiSignData -v
+go test -run TestApiEnvelopeEnc -v
+
+<span class="cm"># 本地验签</span>
+go test -run TestLocalSM2Verify -v
+
+<span class="cm"># 自定义配置文件</span>
+SVS_ENV_FILE=/path/to/.env go test ./...</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-gray">
+  <div class="container">
+    <h2 class="section-title">接口覆盖矩阵</h2>
+    <table class="alg-table">
+      <thead>
+        <tr><th>分类</th><th>接口</th><th>CLI 分组</th><th>状态</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>证书管理</td><td>ExportCert / ValidateCert / ParseCert</td><td><code>--run cert</code></td><td><span class="status ok">✓ 支持</span></td></tr>
+        <tr><td>摘要运算</td><td>Digest (SM3)</td><td><code>--run digest</code></td><td><span class="status ok">✓ 支持</span></td></tr>
+        <tr><td>数字签名</td><td>SignData (P1) / SignMessage (CMS)</td><td><code>--run sign</code></td><td><span class="status ok">✓ 支持</span></td></tr>
+        <tr><td>签名验证</td><td>VerifySignedData / VerifySignedMessage</td><td><code>--run verify</code></td><td><span class="status ok">✓ 支持</span></td></tr>
+        <tr><td>数字信封</td><td>envelopeEnc / envelopeDec</td><td><code>--run envelope</code></td><td><span class="status ok">✓ 支持</span></td></tr>
+        <tr><td>多包签名</td><td>MultiPackP1Sign / MultiPackP7Sign</td><td><code>--run all</code></td><td><span class="status ok">✓ 支持</span></td></tr>
+        <tr><td>诊断</td><td>穷举验签参数组合</td><td><code>--run diagnose</code></td><td><span class="status ok">✓ 支持</span></td></tr>
+        <tr><td>本地验签</td><td>SM2 纯本地验签（无需服务器）</td><td><code>--run local-verify</code></td><td><span class="status ok">✓ 支持</span></td></tr>
+        <tr><td>证书信息</td><td>提取 SM2 公钥坐标</td><td><code>--run cert-info</code></td><td><span class="status ok">✓ 支持</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">配套项目</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">🖥️</div>
+        <h3>0029-svs-mock</h3>
+        <p>SVS 后端服务模拟，纯 Rust 实现。单个可执行文件即可部署标准 SVS HTTP 接口，支持 JSON API。</p>
+        <p><a href="https://github.com/ccasa-project/0029-svs-mock" target="_blank">查看项目 →</a></p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔑</div>
+        <h3>0016-skf-mock</h3>
+        <p>GM/T 0016 智能密码钥匙（UKey）模拟，标准 C ABI 动态库，支持 SM2/SM3/SM4 全套接口。</p>
+        <p><a href="https://github.com/ccasa-project/0016-skf-mock" target="_blank">查看项目 →</a></p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔐</div>
+        <h3>0018-sdf-mock</h3>
+        <p>GM/T 0018 服务器密码机（SDF）模拟，标准 C ABI 动态库，覆盖 SDF 全部接口规范。</p>
+        <p><a href="https://github.com/ccasa-project/0018-sdf-mock" target="_blank">查看项目 →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <p>SVS Test · Go 编写 · GM/T 0029-2014 · 配套 <a href="https://github.com/ccasa-project/0029-svs-mock">0029-svs-mock</a></p>
+    <p class="footer-sub">仅供开发测试，请勿在生产环境使用测试密钥</p>
+  </div>
+</footer>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).style.display = 'block';
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

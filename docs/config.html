@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>配置说明 — SVS Test</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="nav-brand" href="index.html">SVS Test</a>
+    <ul class="nav-links">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="guide.html">快速开始</a></li>
+      <li><a href="api.html">命令参考</a></li>
+      <li><a href="config.html" class="active">配置说明</a></li>
+      <li><a href="https://github.com/ccasa-project/svs-test/releases" target="_blank">下载 ↗</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="doc-layout">
+  <aside class="sidebar">
+    <ul>
+      <li><a href="#overview">概述</a></li>
+      <li><a href="#priority">优先级</a></li>
+      <li><a href="#server">服务器连接</a></li>
+      <li><a href="#keys">密钥配置</a></li>
+      <li><a href="#test-data">测试数据</a></li>
+      <li><a href="#local-verify">本地验签</a></li>
+      <li><a href="#full-example">完整示例</a></li>
+      <li><a href="#cli-override">CLI 覆盖</a></li>
+    </ul>
+  </aside>
+
+  <main class="doc-main">
+    <h1>配置说明</h1>
+
+    <h2 id="overview">概述</h2>
+    <p>SVS Test 通过 <code>.env</code> 文件配置服务器地址、密钥参数和测试数据。复制 <code>.env.example</code> 为 <code>.env</code> 并填入真实值即可。</p>
+    <pre><code>cp .env.example .env</code></pre>
+
+    <h2 id="priority">配置优先级</h2>
+    <table>
+      <thead>
+        <tr><th>优先级</th><th>来源</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1（最高）</td><td>CLI Flag</td><td><code>--base-url</code>、<code>--key-index</code> 等</td></tr>
+        <tr><td>2</td><td>系统环境变量</td><td>已存在的环境变量不会被 .env 覆盖</td></tr>
+        <tr><td>3（最低）</td><td>.env 文件</td><td>默认读取当前目录 <code>.env</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="server">服务器连接</h2>
+    <pre><code><span class="cm"># 设备 IP 和端口，结尾不加斜杠</span>
+SVS_BASE_URL=http://YOUR_SVS_HOST</code></pre>
+
+    <h2 id="keys">密钥配置</h2>
+    <pre><code><span class="cm"># 密钥索引（设备内部编号，通常从 1 开始）</span>
+SVS_KEY_INDEX=1
+
+<span class="cm"># 密钥访问码（PIN 码）</span>
+SVS_KEY_VALUE=12345678</code></pre>
+
+    <h2 id="test-data">测试数据</h2>
+    <table>
+      <thead>
+        <tr><th>变量</th><th>说明</th><th>用途</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>SVS_TEST_CERT</code></td><td>实体证书 base64</td><td>ValidateCert / ParseCert</td></tr>
+        <tr><td><code>SVS_TEST_CERT_ID</code></td><td>加密证书标识 base64</td><td>数字信封</td></tr>
+        <tr><td><code>SVS_TEST_PUBLIC_KEY</code></td><td>签名公钥 base64</td><td>验签</td></tr>
+        <tr><td><code>SVS_TEST_P1_SIGNATURE</code></td><td>P1 签名值 base64</td><td>VerifySignedData</td></tr>
+        <tr><td><code>SVS_TEST_P7_SIGNATURE</code></td><td>PKCS7 签名值 base64</td><td>VerifySignedMessage</td></tr>
+        <tr><td><code>SVS_TEST_ENVELOPED_DATA</code></td><td>数字信封密文 base64</td><td>envelopeDec</td></tr>
+        <tr><td><code>SVS_TEST_IDENTIFICATION</code></td><td>证书唯一标识 base64</td><td>ExportCert / E2E</td></tr>
+      </tbody>
+    </table>
+    <div class="callout callout-info">
+      缺少某项配置时，依赖该配置的测试会自动跳过（<code>t.Skip()</code> 或 <code>⊘ SKIP</code>），不会报错。
+    </div>
+
+    <h2 id="local-verify">本地验签配置</h2>
+    <table>
+      <thead>
+        <tr><th>变量</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>SVS_TEST_LOCAL_PUBKEY</code></td><td>SPKI DER base64（与 SVS_TEST_CERT 二选一，优先）</td></tr>
+        <tr><td><code>SVS_TEST_LOCAL_MSG</code></td><td>原文 base64（与 SVS_TEST_LOCAL_EVALUE 二选一）</td></tr>
+        <tr><td><code>SVS_TEST_LOCAL_EVALUE</code></td><td>预计算 E 值 base64（跳过 Z+SM3）</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="full-example">完整 .env 示例</h2>
+    <pre><code><span class="cm"># GM/T 0029-2014 签名验签服务器测试配置</span>
+
+<span class="cm"># ── 服务器连接 ──</span>
+SVS_BASE_URL=http://YOUR_SVS_HOST
+
+<span class="cm"># ── 密钥 ──</span>
+SVS_KEY_INDEX=1
+SVS_KEY_VALUE=12345678
+
+<span class="cm"># ── 测试数据 ──</span>
+SVS_TEST_CERT=MIIESjCCA+6g...
+SVS_TEST_CERT_ID=5agbAkKeexk=
+SVS_TEST_IDENTIFICATION=5agbAkKeexk=
+SVS_TEST_P1_SIGNATURE=MEUCIQD...
+SVS_TEST_P7_SIGNATURE=MIIBxTCC...
+SVS_TEST_ENVELOPED_DATA=MIIBxx...
+
+<span class="cm"># ── 本地验签（可选）──</span>
+SVS_TEST_LOCAL_PUBKEY=MFkwEwYH...
+SVS_TEST_LOCAL_MSG=aGVsbG8gd29ybGQ=</code></pre>
+
+    <h2 id="cli-override">CLI Flag 覆盖</h2>
+    <p>任何配置均可通过 CLI flag 覆盖：</p>
+    <pre><code><span class="cm"># 覆盖服务器地址</span>
+./svs-test --base-url http://10.0.0.1:8080
+
+<span class="cm"># 覆盖密钥参数</span>
+./svs-test --run sign --key-index 2 --key-value 87654321
+
+<span class="cm"># 使用不同配置文件</span>
+./svs-test --env-file /etc/svs/test.env
+
+<span class="cm"># 环境变量也可直接覆盖</span>
+SVS_BASE_URL=http://10.0.0.1 ./svs-test</code></pre>
+
+    <div class="callout callout-warn">
+      <strong>安全提示</strong>：<code>.env</code> 文件可能包含密钥访问码等敏感信息，已默认加入 <code>.gitignore</code>。请勿将 <code>.env</code> 文件提交至版本库。
+    </div>
+
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <p>SVS Test · Go 编写 · GM/T 0029-2014 · 配套 <a href="https://github.com/ccasa-project/0029-svs-mock">0029-svs-mock</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

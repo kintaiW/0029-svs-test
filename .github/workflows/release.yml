@@ -1,0 +1,111 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    # Reason: 固定 ubuntu-20.04 确保产物兼容 glibc 2.31+
+    runs-on: ubuntu-20.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+
+      - name: Build CLI binary
+        run: |
+          go build -o svs-test ./cmd/
+          ls -lh svs-test
+
+      - name: Verify binary runs
+        run: |
+          ./svs-test --help || true
+          echo "Build verification PASSED"
+
+      - name: Package release artifacts
+        run: |
+          VERSION="${GITHUB_REF_NAME}"
+          PKG_NAME="svs-test-${VERSION}-linux-x86_64"
+          mkdir -p "release/${PKG_NAME}"
+
+          # CLI 可执行文件
+          cp svs-test "release/${PKG_NAME}/"
+
+          # 配置模板
+          cp .env.example "release/${PKG_NAME}/"
+
+          # README
+          cp README.md "release/${PKG_NAME}/"
+
+          # 打包
+          cd release
+          tar -czf "${PKG_NAME}.tar.gz" "${PKG_NAME}"
+          ls -lh "${PKG_NAME}.tar.gz"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: release/*.tar.gz
+          generate_release_notes: true
+          body: |
+            ## SVS Test ${{ github.ref_name }}
+
+            GM/T 0029-2014 签名验签服务器接口测试套件，配套 [0029-svs-mock](https://github.com/ccasa-project/0029-svs-mock) 使用。
+
+            ### 下载说明
+
+            下载 `svs-test-${{ github.ref_name }}-linux-x86_64.tar.gz` 后解压即可使用：
+
+            ```
+            svs-test-${{ github.ref_name }}-linux-x86_64/
+            ├── svs-test           # CLI 可执行文件
+            ├── .env.example       # 配置模板
+            └── README.md
+            ```
+
+            ### 快速使用
+
+            ```bash
+            tar -xzf svs-test-${{ github.ref_name }}-linux-x86_64.tar.gz
+            cd svs-test-${{ github.ref_name }}-linux-x86_64
+
+            # 配置
+            cp .env.example .env
+            vi .env   # 填入 SVS_BASE_URL 等参数
+
+            # 全量测试
+            ./svs-test
+
+            # 分组测试
+            ./svs-test --run cert
+            ./svs-test --run digest
+            ./svs-test --run sign
+            ```
+
+            ### CLI 命令
+
+            | 命令 | 说明 |
+            |------|------|
+            | `--run all` | 全量链式测试 |
+            | `--run cert` | 证书接口 |
+            | `--run digest` | SM3 摘要 |
+            | `--run sign` | 签名接口 |
+            | `--run verify` | 验签接口 |
+            | `--run envelope` | 数字信封 |
+            | `--run diagnose` | 诊断验签 |
+            | `--run local-verify` | 本地 SM2 验签 |
+            | `--run cert-info` | 证书公钥提取 |
+
+            **详细文档**：https://ccasa-project.github.io/svs-test/

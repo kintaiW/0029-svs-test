@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>命令参考 — SVS Test</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="nav-brand" href="index.html">SVS Test</a>
+    <ul class="nav-links">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="guide.html">快速开始</a></li>
+      <li><a href="api.html" class="active">命令参考</a></li>
+      <li><a href="config.html">配置说明</a></li>
+      <li><a href="https://github.com/ccasa-project/svs-test/releases" target="_blank">下载 ↗</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="doc-layout">
+  <aside class="sidebar">
+    <ul>
+      <li class="sidebar-group">CLI 命令</li>
+      <li><a href="#global-flags">全局 Flag</a></li>
+      <li><a href="#run-all">--run all</a></li>
+      <li><a href="#run-cert">--run cert</a></li>
+      <li><a href="#run-digest">--run digest</a></li>
+      <li><a href="#run-sign">--run sign</a></li>
+      <li><a href="#run-verify">--run verify</a></li>
+      <li><a href="#run-envelope">--run envelope</a></li>
+      <li><a href="#run-diagnose">--run diagnose</a></li>
+      <li><a href="#run-local-verify">--run local-verify</a></li>
+      <li><a href="#run-cert-info">--run cert-info</a></li>
+      <li class="sidebar-group">Go 测试</li>
+      <li><a href="#go-tests">测试函数列表</a></li>
+    </ul>
+  </aside>
+
+  <main class="doc-main">
+    <h1>命令参考</h1>
+
+    <h2 id="global-flags">全局 Flag</h2>
+    <table>
+      <thead>
+        <tr><th>Flag</th><th>说明</th><th>默认值</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>--env-file</code></td><td>配置文件路径</td><td><code>.env</code></td></tr>
+        <tr><td><code>--base-url</code></td><td>服务器地址（覆盖配置文件）</td><td>—</td></tr>
+        <tr><td><code>--key-index</code></td><td>密钥索引</td><td>—</td></tr>
+        <tr><td><code>--key-value</code></td><td>密钥访问码（PIN）</td><td>—</td></tr>
+        <tr><td><code>--identification</code></td><td>证书标识 base64</td><td>—</td></tr>
+        <tr><td><code>--cert-id</code></td><td>加密证书标识 base64</td><td>—</td></tr>
+        <tr><td><code>--cert</code></td><td>证书 base64（用于 cert-info / local-verify）</td><td>—</td></tr>
+        <tr><td><code>--run</code></td><td>运行分组</td><td><code>all</code></td></tr>
+        <tr><td><code>--show-curl</code></td><td>打印每个请求的等价 curl 命令</td><td><code>false</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="run-all">--run all（全量测试）</h2>
+    <div class="api-entry">
+      <div class="api-sig">./svs-test --run all</div>
+      <p>链式执行所有接口：ExportCert → ValidateCert → ParseCert → Digest → SignData → SignMessage → VerifySignedData → VerifySignedMessage → MultiPack → EnvelopeEnc → EnvelopeDec</p>
+      <p>每个步骤的输出（证书、签名值、密文）直接传入下一步。</p>
+    </div>
+
+    <h2 id="run-cert">--run cert（证书接口）</h2>
+    <div class="api-entry">
+      <div class="api-sig">./svs-test --run cert [--identification &lt;base64&gt;]</div>
+      <p>测试 <code>/ExportCert</code>、<code>/ValidateCert</code>、<code>/ParseCert</code> 接口。</p>
+      <p>需要配置：<code>SVS_TEST_IDENTIFICATION</code></p>
+    </div>
+
+    <h2 id="run-digest">--run digest（摘要接口）</h2>
+    <div class="api-entry">
+      <div class="api-sig">./svs-test --run digest</div>
+      <p>测试 <code>/Digest</code> SM3 摘要计算。</p>
+      <p>最少配置：仅需 <code>SVS_BASE_URL</code>。</p>
+    </div>
+
+    <h2 id="run-sign">--run sign（签名接口）</h2>
+    <div class="api-entry">
+      <div class="api-sig">./svs-test --run sign [--key-index N] [--key-value PIN]</div>
+      <p>测试 <code>/SignData</code>（P1 签名）和 <code>/SignMessage</code>（PKCS7/CMS 签名）。</p>
+      <p>需要配置：<code>SVS_KEY_INDEX</code>、<code>SVS_KEY_VALUE</code></p>
+    </div>
+
+    <h2 id="run-verify">--run verify（验签接口）</h2>
+    <div class="api-entry">
+      <div class="api-sig">./svs-test --run verify</div>
+      <p>链式执行 ExportCert → SignData → VerifySignedData / VerifySignedMessage。</p>
+      <p>需要配置：<code>SVS_KEY_INDEX</code>、<code>SVS_KEY_VALUE</code>、<code>SVS_TEST_IDENTIFICATION</code></p>
+    </div>
+
+    <h2 id="run-envelope">--run envelope（数字信封）</h2>
+    <div class="api-entry">
+      <div class="api-sig">./svs-test --run envelope [--cert-id &lt;base64&gt;]</div>
+      <p>测试 <code>/envelopeEnc</code>（SM2+SM4 加密）和 <code>/envelopeDec</code>（解密）。</p>
+      <p>需要配置：<code>SVS_TEST_CERT_ID</code>、<code>SVS_KEY_INDEX</code></p>
+    </div>
+
+    <h2 id="run-diagnose">--run diagnose（诊断验签）</h2>
+    <div class="api-entry">
+      <div class="api-sig">./svs-test --run diagnose</div>
+      <p>穷举 <code>/VerifySignedData</code> 的 <code>inDataLen</code> 和 <code>verifyLevel</code> 参数组合，帮助定位验签失败的根本原因。</p>
+      <p>需要预设的硬编码测试数据（证书 + 签名值 + 原文）。</p>
+    </div>
+
+    <h2 id="run-local-verify">--run local-verify（本地 SM2 验签）</h2>
+    <div class="api-entry">
+      <div class="api-sig">./svs-test --run local-verify --pubkey &lt;base64&gt; --msg &lt;base64&gt; --signature &lt;base64&gt;</div>
+      <p>无需连接服务器，纯本地执行 SM2 验签。</p>
+      <h3>公钥来源（二选一）</h3>
+      <table>
+        <tr><th>Flag</th><th>环境变量</th><th>说明</th></tr>
+        <tr><td><code>--pubkey</code></td><td><code>SVS_TEST_LOCAL_PUBKEY</code></td><td>SPKI DER base64（推荐）</td></tr>
+        <tr><td><code>--cert</code></td><td><code>SVS_TEST_CERT</code></td><td>X.509 证书 DER base64</td></tr>
+      </table>
+      <h3>输入模式（二选一）</h3>
+      <table>
+        <tr><th>Flag</th><th>环境变量</th><th>说明</th></tr>
+        <tr><td><code>--msg</code></td><td><code>SVS_TEST_LOCAL_MSG</code></td><td>原始消息 base64，内部做 Z+SM3</td></tr>
+        <tr><td><code>--e-value</code></td><td><code>SVS_TEST_LOCAL_EVALUE</code></td><td>预计算 SM3 哈希 base64，跳过 Z+SM3</td></tr>
+      </table>
+      <h3>签名格式</h3>
+      <p>通过 <code>--signature</code> 或 <code>SVS_TEST_P1_SIGNATURE</code> 提供，自动识别：</p>
+      <ul>
+        <li><strong>DER ASN.1</strong>（首字节 <code>0x30</code>）：服务器标准返回格式</li>
+        <li><strong>原始 R||S</strong>（64 字节）：部分设备/SDK 格式</li>
+      </ul>
+    </div>
+
+    <h2 id="run-cert-info">--run cert-info（证书信息提取）</h2>
+    <div class="api-entry">
+      <div class="api-sig">./svs-test --run cert-info --cert &lt;base64&gt;</div>
+      <p>从证书中提取 SM2 公钥，打印 hex、base64、X/Y 坐标等详细信息。</p>
+    </div>
+
+    <h2 id="go-tests">Go 测试函数列表</h2>
+    <table>
+      <thead>
+        <tr><th>函数名</th><th>说明</th><th>必要环境变量</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>TestApiExportCert</code></td><td>导出证书</td><td>SVS_TEST_IDENTIFICATION</td></tr>
+        <tr><td><code>TestApiDigest</code></td><td>SM3 摘要</td><td>SVS_BASE_URL</td></tr>
+        <tr><td><code>TestApiSignData</code></td><td>P1 签名</td><td>SVS_KEY_INDEX, SVS_KEY_VALUE</td></tr>
+        <tr><td><code>TestApiVerifySignedData</code></td><td>P1 验签</td><td>SVS_TEST_P1_SIGNATURE</td></tr>
+        <tr><td><code>TestApiSignMessage</code></td><td>CMS 签名</td><td>SVS_KEY_INDEX, SVS_KEY_VALUE</td></tr>
+        <tr><td><code>TestApiVerifySignedMessage</code></td><td>CMS 验签</td><td>SVS_TEST_P7_SIGNATURE</td></tr>
+        <tr><td><code>TestApiEnvelopeEnc</code></td><td>数字信封加密</td><td>SVS_TEST_CERT_ID</td></tr>
+        <tr><td><code>TestApiEnvelopeDec</code></td><td>数字信封解密</td><td>SVS_TEST_ENVELOPED_DATA</td></tr>
+        <tr><td><code>TestApiE2ECorrectness</code></td><td>全链路 E2E</td><td>SVS_TEST_IDENTIFICATION, SVS_KEY_VALUE</td></tr>
+        <tr><td><code>TestLocalSM2Verify</code></td><td>本地 SM2 验签</td><td>SVS_TEST_LOCAL_PUBKEY 或 SVS_TEST_CERT</td></tr>
+        <tr><td><code>TestExtractPublicKey</code></td><td>证书公钥提取</td><td>SVS_TEST_CERT</td></tr>
+        <tr><td><code>TestApiDiagnoseVerify</code></td><td>诊断验签</td><td>（使用硬编码数据）</td></tr>
+        <tr><td><code>TestApiRequiredHeaders</code></td><td>必要请求头测试</td><td>SVS_BASE_URL</td></tr>
+      </tbody>
+    </table>
+
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <p>SVS Test · Go 编写 · GM/T 0029-2014 · 配套 <a href="https://github.com/ccasa-project/0029-svs-mock">0029-svs-mock</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
