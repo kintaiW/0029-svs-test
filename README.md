@@ -2,7 +2,7 @@
 
 GM/T 0029-2014 签名验签服务器（SVS）接口测试套件，用 Go 编写。
 
-配套后端服务：[0029-svs-mock](https://github.com/ccasa-project/0029-svs-mock) — 纯软件模拟的 SVS HTTP 服务器。
+配套后端服务：[0029-svs-mock](https://github.com/kintaiW/0029-svs-mock) — 纯软件模拟的 SVS HTTP 服务器。
 
 ## 功能
 
@@ -28,13 +28,13 @@ GM/T 0029-2014 签名验签服务器（SVS）接口测试套件，用 Go 编写�
 
 ### 下载预编译程序
 
-前往 [GitHub Releases](https://github.com/ccasa-project/svs-test/releases) 下载 `svs-test` CLI 工具。
+前往 [GitHub Releases](https://github.com/kintaiW/svs-test/releases) 下载 `svs-test` CLI 工具。
 
 ### 源码编译
 
 ```bash
 # 环境要求：Go 1.21+
-git clone https://github.com/ccasa-project/svs-test.git
+git clone https://github.com/kintaiW/svs-test.git
 cd svs-test
 
 # 编译 CLI 工具
@@ -99,13 +99,13 @@ go test -run TestApiE2ECorrectness -v
 
 | 项目 | 说明 |
 |------|------|
-| [0029-svs-mock](https://github.com/ccasa-project/0029-svs-mock) | SVS 后端服务模拟（Rust，JSON HTTP API） |
-| [0016-skf-mock](https://github.com/ccasa-project/0016-skf-mock) | GM/T 0016 智能密码钥匙模拟（Rust 动态库） |
-| [0018-sdf-mock](https://github.com/ccasa-project/0018-sdf-mock) | GM/T 0018 服务器密码机模拟（Rust 动态库） |
+| [0029-svs-mock](https://github.com/kintaiW/0029-svs-mock) | SVS 后端服务模拟（Rust，JSON HTTP API） |
+| [0016-skf-mock](https://github.com/kintaiW/0016-skf-mock) | GM/T 0016 智能密码钥匙模拟（Rust 动态库） |
+| [0018-sdf-mock](https://github.com/kintaiW/0018-sdf-mock) | GM/T 0018 服务器密码机模拟（Rust 动态库） |
 
 ## 文档
 
-完整文档：https://ccasa-project.github.io/svs-test/
+完整文档：https://kintaiW.github.io/svs-test/
 
 ## 依赖
 
@@ -118,4 +118,4 @@ go test -run TestApiE2ECorrectness -v
 
 ## License
 
-[MIT](LICENSE)
+[Apache 2.0](LICENSE)
