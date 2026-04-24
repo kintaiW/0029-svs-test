@@ -8,3 +8,6 @@ svs-test
 .idea/
 .vscode/
 *.swp
+
+# 项目计划文件（敏感信息）
+projectplan.md

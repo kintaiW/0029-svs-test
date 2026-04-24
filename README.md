@@ -118,4 +118,4 @@ go test -run TestApiE2ECorrectness -v
 
 ## License
 
-[Apache 2.0](LICENSE)
+[MIT](LICENSE)

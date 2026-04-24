@@ -707,6 +707,7 @@ func verifySM2WithPubKeyBytes(pubKeyBytes []byte, sigB64 string, msg []byte) (bo
 // parseSM2Signature 解析签名字节，同时支持两种格式：
 //   - DER ASN.1（首字节 0x30）：标准格式，服务器通常返回此格式
 //   - 原始 R‖S（64字节，各 32 字节）：部分设备/SDK 返回此格式
+//
 // Reason: 不同实现可能返回不同格式，统一解析避免调用方手动判断。
 func parseSM2Signature(sigBytes []byte) (r, s *big.Int, err error) {
 	if len(sigBytes) > 0 && sigBytes[0] == 0x30 {
@@ -1098,7 +1099,7 @@ func main() {
 
 	// 打印头部信息
 	fmt.Printf("\n%s%s═══════════════════════════════════════════════%s\n", colorBold, colorCyan, colorReset)
-	fmt.Printf("%s%s  纽创信安 XC-M30W 签名验签服务器接口测试%s\n", colorBold, colorCyan, colorReset)
+	fmt.Printf("%s%s  签名验签服务器接口测试%s\n", colorBold, colorCyan, colorReset)
 	fmt.Printf("%s%s═══════════════════════════════════════════════%s\n", colorBold, colorCyan, colorReset)
 	fmt.Printf("  服务器  : %s\n", cfg.BaseURL)
 	fmt.Printf("  配置文件: %s\n", *envFile)
